@@ -1,0 +1,9 @@
+# Capturas y logs de las pruebas con el navegador
+.playwright-mcp/
+
+# Lo genera "next dev"
+web/AGENTS.md
+web/CLAUDE.md
+
+# APK (pesa más de 100 MB y GitHub lo rechaza)
+*.apk

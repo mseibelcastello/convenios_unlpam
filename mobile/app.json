@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "mobile",
+    "name": "Convenios UNLPam",
     "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,6 +11,7 @@
       "icon": "./assets/images/icon.png"
     },
     "android": {
+      "package": "com.conveniosunlpam.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -29,7 +30,9 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FAEDE8",
-          "dark": { "backgroundColor": "#1B0F11" }
+          "dark": {
+            "backgroundColor": "#1B0F11"
+          }
         }
       ],
       [
@@ -42,11 +45,18 @@
       ],
       "expo-secure-store",
       "expo-sharing",
-      "expo-sqlite"
+      "expo-sqlite",
+      "./plugins/permitir-http"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "5f3e96cb-e38f-49b5-8770-9617dcb60647"
+      }
+    },
+    "owner": "mseibelcastello"
   }
 }
