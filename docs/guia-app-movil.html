@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guía de la app móvil · Convenios UNLPam</title>
+<style>
+:root{--n:#e86a04;--f:#fff8f5;--c:#fff;--t:#2a181b;--s:#6d5a5d;--b:#f0ddd5;--v:#1d7a46}
+@media(prefers-color-scheme:dark){:root{--f:#1b0f11;--c:#2a181b;--t:#faede8;--s:#c9b3b0;--b:#46292d;--v:#6fd39b}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--f);color:var(--t);font:17px/1.55 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:24px 18px 60px}
+h1{font-size:2rem;line-height:1.15;margin:0 0 6px}h2{margin:40px 0 14px;border-bottom:3px solid var(--n);padding-bottom:6px}
+p{margin:6px 0}.s{color:var(--s)}
+nav{position:sticky;top:0;background:var(--f);border-bottom:1px solid var(--b);padding:10px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap;z-index:1}
+a{color:var(--n);font-weight:600}h2,article{scroll-margin-top:60px}
+code{background:var(--b);padding:1px 6px;border-radius:5px;font-size:.9em;overflow-wrap:anywhere}
+label,article,details{display:block;background:var(--c);border:1px solid var(--b);border-radius:12px;padding:14px 16px;margin:10px 0}
+label{display:flex;gap:12px;cursor:pointer}input{width:20px;height:20px;accent-color:var(--n);flex:none;margin-top:3px}
+label:has(:checked),article:has(:checked){border-color:var(--v)}label:has(:checked) span{opacity:.55}
+article h3{margin:0 0 8px;display:flex;gap:10px;align-items:center}
+.num{background:var(--n);color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:.95rem;flex:none}
+ol{padding-left:22px;margin:8px 0}
+blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--n);background:var(--f);border-radius:0 8px 8px 0}
+.ojo{font-weight:600}.quien{font-size:.9rem;color:var(--s)}.listo{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--s)}.listo input{margin:0}
+article label.listo{border:0;padding:0;margin:8px 0 0;background:none}
+summary{cursor:pointer;font-weight:600}
+@media print{nav,input{display:none}article,label{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav><a href="#antes">1. Preparar</a><a href="#recorrido">2. Mostrar</a><a href="#fallas">3. Si algo falla</a></nav>
+<main>
+<h1>Cómo mostrar la app móvil</h1>
+<p class="s">Convenios UNLPam · unos 10 minutos · marcá cada casilla a medida que avanzás.</p>
+<h2 id="antes">1. Antes de empezar</h2>
+<label><input type="checkbox"><span><b>Misma wifi.</b> La compu y el celular en la misma red.</span></label>
+<label><input type="checkbox"><span><b>Levantar la app.</b> En la raíz del proyecto: <code>./iniciar-movil.sh</code> (no <code>npm start</code>).</span></label>
+<label><input type="checkbox"><span><b>Levantar la web.</b> En otra terminal: <code>./iniciar-web.sh</code></span></label>
+<label><input type="checkbox"><span><b>Abrir en el celular.</b> Escanear el QR con Expo Go.</span></label>
+<label><input type="checkbox"><span><b>Permisos.</b> Huella registrada; notificaciones, cámara y ubicación aceptadas.</span></label>
+<label><input type="checkbox"><span><b>Ensayar.</b> Ingreso y notificaciones (Perfil → Herramientas de prueba).</span></label>
+<label><input type="checkbox"><span><b>Revisar Por firmar.</b> Tienen que estar CONV-2026-105 y 104. <b>No firmes el 105 todavía.</b></span></label>
+<h2 id="usuarios">Con qué usuario entrar</h2><article><p><b>admin@demo.test</b> · contraseña <code>password</code><br>Pasos 1 a 10: consultar y <b>firmar</b>.</p><p><b>consulta@demo.test</b> · contraseña <code>password</code><br>Paso 11 (opcional): mostrar que es solo lectura.</p></article>
+<h2 id="recorrido">2. El recorrido</h2>
+<p class="s"><b>ENTRAR</b></p>
+<article><h3><span class="num">1</span>🔐 Ingreso seguro</h3><p class="quien">👤 <b>admin@demo.test</b> · 🕒 Al empezar · minuto 0</p><ol><li>Ingresar con <code>admin@demo.test</code> / <code>password</code></li><li>Tocar <b>Enviarme el código por SMS</b></li><li>Copiar el código de la notificación</li></ol><blockquote>🗣️ “Se entra con clave y un segundo código.”</blockquote><p class="ojo">⚠️ El SMS es simulado.</p><label class="listo"><input type="checkbox"> Paso mostrado</label></article>
+<p class="s"><b>CONSULTAR</b></p>
+<article><h3><span class="num">2</span>🏠 Inicio</h3><p class="quien">👤 <b>admin@demo.test</b> · 🕒 Apenas entrás · minuto 1</p><ol><li><b>Usar mi ubicación</b> o elegir la unidad</li><li>Mostrar las cuatro cajas</li><li>Mostrar los últimos movimientos</li></ol><blockquote>🗣️ “De un vistazo se ve en qué está cada convenio.”</blockquote><label class="listo"><input type="checkbox"> Paso mostrado</label></article>
+<article><h3><span class="num">3</span>🔎 Buscar</h3><p class="quien">👤 <b>admin@demo.test</b> · 🕒 Después de Inicio · minuto 2</p><ol><li>Buscar <b>Villa Mercedes</b></li><li>Probar <b>Filtros</b></li><li>Abrir el 112: fechas, firma, convenio padre y línea de vida</li></ol><blockquote>🗣️ “Se encuentra en segundos y se ve de qué convenio depende.”</blockquote><label class="listo"><input type="checkbox"> Paso mostrado</label></article>
+<article><h3><span class="num">4</span>📷 Código QR</h3><p class="quien">👤 <b>admin@demo.test</b> · 🕒 Después de buscar · minuto 3</p><ol><li>En la web, abrir una ficha y mostrar su QR</li><li>En la app: Buscar → <b>Escanear QR</b></li></ol><blockquote>🗣️ “El QR no lleva datos: el servidor responde solo si tenés permiso.”</blockquote><label class="listo"><input type="checkbox"> Paso mostrado</label></article>
+<p class="s"><b>FIRMAR (EL MOMENTO PRINCIPAL)</b></p>
+<article><h3><span class="num">5</span>🔔 Alertas</h3><p class="quien">👤 <b>admin@demo.test</b> · 🕒 Mitad de la demo · minuto 4</p><ol><li>Tocar la campana</li><li>Abrir el aviso “listo para firmar” del <b>105</b></li></ol><blockquote>🗣️ “La app avisa lo que está pendiente.”</blockquote><label class="listo"><input type="checkbox"> Paso mostrado</label></article>
+<article><h3><span class="num">6</span>✍️ Firma</h3><p class="quien">👤 <b>admin@demo.test</b> · 🕒 Enseguida del aviso · minuto 5</p><ol><li>Abrir el PDF principal</li><li>Bajar <b>hasta el final</b></li><li>Tocar <b>Firmar</b></li><li>Poner la huella</li><li>Firmar con el dedo</li><li>Aceptar la ubicación</li></ol><blockquote>🗣️ “Hay que leerlo, confirmar con huella y firmar; queda registrado dónde.”</blockquote><p class="ojo">⚠️ El botón Firmar aparece recién al final del PDF.</p><label class="listo"><input type="checkbox"> Paso mostrado</label></article>
+<article><h3><span class="num">7</span>✅ Resultado</h3><p class="quien">👤 <b>admin@demo.test</b> · 🕒 Apenas firmás · minuto 6</p><ol><li>Mostrar <b>Convenio firmado</b></li><li>Refrescar la ficha en la web</li></ol><blockquote>🗣️ “El cambio se ve enseguida en la web.”</blockquote><label class="listo"><input type="checkbox"> Paso mostrado</label></article>
+<p class="s"><b>EXTRAS</b></p>
+<article><h3><span class="num">8</span>👤 Perfil</h3><p class="quien">👤 <b>admin@demo.test</b> · 🕒 Con la firma ya mostrada · minuto 7</p><ol><li>Modo oscuro, tamaño de letra y foto</li><li><b>Registrar mi identidad</b>: firma, rostro y huella</li></ol><blockquote>🗣️ “Cada persona adapta la app y registra su identidad.”</blockquote><label class="listo"><input type="checkbox"> Paso mostrado</label></article>
+<article><h3><span class="num">9</span>🔒 Bloqueo</h3><p class="quien">👤 <b>admin@demo.test</b> · 🕒 Después de Perfil · minuto 8</p><ol><li>Perfil → Bloqueo de la app → <b>Bloquear ahora (prueba)</b></li><li>Entrar con la huella</li></ol><blockquote>🗣️ “Si se sale de la app más de un minuto, se bloquea.”</blockquote><label class="listo"><input type="checkbox"> Paso mostrado</label></article>
+<article><h3><span class="num">10</span>✈️ Sin conexión</h3><p class="quien">👤 <b>admin@demo.test</b> · 🕒 Con la sesión de admin abierta · minuto 9</p><ol><li>Abrir <b>Por firmar</b></li><li>Activar modo avión</li><li>Mostrar el aviso y la lista guardada</li><li>Desactivarlo</li></ol><blockquote>🗣️ “Sin internet muestra lo último guardado y avisa lo que no se puede hacer.”</blockquote><p class="ojo">⚠️ No recargues la app en modo avión.</p><label class="listo"><input type="checkbox"> Paso mostrado</label></article>
+<article><h3><span class="num">11</span>👀 Solo lectura</h3><p class="quien">👤 <b>consulta@demo.test</b> · 🕒 Al final, solo si sobra tiempo</p><ol><li>Perfil → <b>Cerrar sesión</b></li><li>Ingresar con <code>consulta@demo.test</code> / <code>password</code>, </li><li>Tocar <b>Enviarme el código por SMS</b></li><li>Abrir un convenio: no puede subir documentos ni ver comentarios</li></ol><blockquote>🗣️ “Cada persona ve solo lo que le corresponde.”</blockquote><p class="ojo">⚠️ Ensayá este ingreso antes.</p><label class="listo"><input type="checkbox"> Paso mostrado</label></article>
+<blockquote><b>Cierre:</b> “Desde el celular se consulta, se recibe el aviso y se firma, con cada paso registrado.”</blockquote>
+<h2 id="fallas">3. Si algo falla</h2>
+<p class="s">Tocá el problema para ver la solución.</p>
+<details><summary>La app no conecta</summary><p>Revisar la wifi. En Expo Go, <i>Enter URL manually</i>: <code>exp://IP-DE-LA-COMPU:8081</code>. Si la red aísla equipos, usar el hotspot de otro celular y reiniciar el script.</p></details>
+<details><summary>El SMS dice que no hay teléfono</summary><p>Cargar <code>DEMO_TELEFONO_ADMIN</code> en <code>backend/.env</code> y volver a cargar los datos.</p></details>
+<details><summary>No llega la notificación del código</summary><p>Sin permiso, el código aparece escrito en la pantalla.</p></details>
+<details><summary>No llega el código por mail</summary><p>Las cuentas @demo.test no tienen casilla: usar SMS.</p></details>
+<details><summary>No aparece Firmar</summary><p>Bajar hasta el final del PDF.</p></details>
+<details><summary>No deja firmar</summary><p>Hace falta admin, convenio aprobado y huella registrada.</p></details>
+<details><summary>El 105 ya está firmado</summary><p>Usar el 104: ya tiene listo <code>convenio-104-para-firmar.pdf</code> (4 páginas). O restaurar: <code>php artisan migrate:fresh --seed</code> en <code>backend/</code>. <b>Borra toda la base.</b></p></details>
+<details><summary>“Aún tenés un convenio por firmar”</summary><p>Es esperado: el recordatorio está en 1 minuto para la demo.</p></details>
+</main>
+</body>
+</html>

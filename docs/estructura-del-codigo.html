@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estructura del código · Convenios UNLPam</title>
+<style>
+  :root { --fondo:#fbf5f2; --caja:#fff; --texto:#2a1416; --suave:#6d5557; --borde:#ead9d3; --rojo:#b3161a; --naranja:#b85300; --codigo:#f5e9e4; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo:#171011; --caja:#221819; --texto:#f4e8e6; --suave:#c3adaa; --borde:#3d2b2d; --rojo:#ff7b7e; --naranja:#ffa45c; --codigo:#32232a; }
+  }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:16px/1.65 system-ui, sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:24px 18px 80px; }
+  h1 { color:var(--rojo); margin-bottom:4px; }
+  h2 { color:var(--rojo); margin-top:48px; border-bottom:2px solid var(--borde); padding-bottom:6px; }
+  h3 { color:var(--naranja); margin-top:28px; }
+  .bajada { color:var(--suave); margin-top:0; }
+  nav, .caja { background:var(--caja); border:1px solid var(--borde); border-radius:12px; padding:12px 18px; margin:16px 0; }
+  nav a { color:var(--rojo); margin-right:14px; white-space:nowrap; }
+  code { background:var(--codigo); border-radius:4px; padding:1px 5px; font-size:.9em; }
+  pre { background:var(--codigo); border-radius:10px; padding:14px; overflow-x:auto; line-height:1.45; font-size:14px; }
+  pre code { padding:0; }
+  .tabla { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; background:var(--caja); font-size:15px; }
+  th, td { border:1px solid var(--borde); padding:7px 10px; text-align:left; vertical-align:top; }
+  .partes { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px; }
+  .partes .caja { margin:0; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Estructura del código</h1>
+<p class="bajada">Sistema de Gestión de Convenios UNLPam, explicado en palabras simples.</p>
+
+<nav>
+  <a href="#idea">1. La idea general</a>
+  <a href="#recorrido">2. El recorrido de un pedido</a>
+  <a href="#carpetas">3. Carpetas principales</a>
+  <a href="#backend">4. Backend</a>
+  <a href="#web">5. Web</a>
+  <a href="#movil">6. App móvil</a>
+  <a href="#reglas">7. Reglas del negocio</a>
+  <a href="#donde">8. ¿Dónde toco si…?</a>
+  <a href="#arrancar">9. Cómo se arranca</a>
+  <a href="#glosario">10. Glosario</a>
+</nav>
+
+<h2 id="idea">1. La idea general</h2>
+<p>El sistema son <strong>tres programas</strong> que trabajan juntos:</p>
+<div class="partes">
+  <div class="caja"><h3>Backend</h3><p><code>backend/</code> · Laravel (PHP)</p><p>El cerebro. Guarda los datos, decide quién puede hacer qué y aplica las reglas.</p></div>
+  <div class="caja"><h3>Web</h3><p><code>web/</code> · Next.js (React)</p><p>La pantalla de la computadora: cargar, editar, revisar, ver estadísticas y exportar.</p></div>
+  <div class="caja"><h3>App móvil</h3><p><code>mobile/</code> · Expo (React Native)</p><p>La pantalla del celular: consultar, firmar, leer QR y recibir recordatorios.</p></div>
+</div>
+<pre><code>  Web (puerto 3000) ──┐
+                      ├──►  API del backend (puerto 8000)  ──►  Base de datos MySQL
+  App en el celular ──┘                                    └──►  Archivos PDF y fotos</code></pre>
+<p>La web y la app <strong>nunca</strong> tocan la base de datos. Solo le hacen pedidos a la API, que responde en JSON. Por eso una regla se cambia en un solo lugar: el backend.</p>
+
+<h2 id="recorrido">2. El recorrido de un pedido</h2>
+<p>Ejemplo: abrir la lista de convenios.</p>
+<ol>
+  <li>La pantalla pide <code>GET /api/agreements</code>, adjuntando el <strong>token</strong> (la prueba de que iniciaste sesión).</li>
+  <li><code>backend/routes/api.php</code> busca esa dirección y revisa el token y, si corresponde, el rol.</li>
+  <li>Llama al <strong>controlador</strong> <code>AgreementController</code>, función <code>index</code>.</li>
+  <li>El controlador usa el <strong>modelo</strong> <code>Agreement</code> para consultar la base, trayendo solo lo que tu usuario puede ver, de a 15.</li>
+  <li>Devuelve JSON y la pantalla lo dibuja.</li>
+</ol>
+<h3>El login tiene dos pasos</h3>
+<ol>
+  <li>Correo y contraseña. La API entrega un token <em>limitado</em>, que solo sirve para el paso 2.</li>
+  <li>Código de 6 dígitos (Google Authenticator, mail o SMS). Recién ahí entrega el token completo.</li>
+</ol>
+
+<h2 id="carpetas">3. Carpetas principales</h2>
+<pre><code>convenios_unlpam/
+├── backend/              la API
+├── web/                  la plataforma web
+├── mobile/               la app del celular
+├── docs/                 informe, manual, contrato de la API, permisos
+├── archivos-de-prueba/   PDF y datos para probar cargas
+├── iniciar-web.sh        levanta MySQL, backend y web
+├── iniciar-web-offline.sh  igual, para probar sin conexión
+├── iniciar-movil.sh      levanta MySQL, backend y Expo
+└── README.md             presentación y reglas de Git</code></pre>
+<p>Los archivos <code>.bat</code> son las versiones para Windows.</p>
+
+<h2 id="backend">4. Backend</h2>
+<pre><code>backend/
+├── routes/
+│   ├── api.php          lista de todas las direcciones de la API
+│   └── console.php      tareas programadas
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/ qué hacer ante cada pedido
+│   │   ├── Middleware/  RoleMiddleware: frena si el rol no alcanza (403)
+│   │   └── Requests/    AgreementRequest: valida los datos de un convenio
+│   ├── Models/          una clase por tabla
+│   ├── Support/         reglas que comparten varios controladores
+│   ├── Console/         CheckDeadlines: avisos de vencimiento
+│   ├── Mail/            el mail con el código de login
+│   └── Providers/       límite de intentos de login
+├── database/
+│   ├── migrations/      crean y modifican las tablas
+│   └── seeders/         cargan unidades y datos de demostración
+├── storage/             PDF, fotos y logs
+├── config/              configuración de Laravel
+└── .env                 claves y datos de esta compu (no se sube a Git)</code></pre>
+
+<h3>Controladores</h3>
+<div class="tabla"><table>
+<tr><th>Tema</th><th>Archivos</th><th>Qué hacen</th></tr>
+<tr><td>Sesión</td><td><code>AuthController</code></td><td>Login, código de verificación, salir, quién soy</td></tr>
+<tr><td>Convenios</td><td><code>AgreementController</code>, <code>AgreementTransitionController</code></td><td>Listar, ver, crear, editar y cambiar de estado</td></tr>
+<tr><td>Partes y personas</td><td><code>PartyController</code>, <code>PersonController</code>, <code>AgreementPartyController</code>, <code>AgreementPersonController</code></td><td>Instituciones y personas, y su relación con cada convenio</td></tr>
+<tr><td>Documentos</td><td><code>AgreementDocumentController</code>, <code>DocumentController</code></td><td>Subir PDF; descargarlos comprobando que no se alteraron</td></tr>
+<tr><td>Relaciones</td><td><code>AgreementLinkController</code>, <code>LifelineController</code></td><td>Unir convenios y armar la "línea de vida"</td></tr>
+<tr><td>Revisión</td><td><code>ObservationController</code>, <code>CommentController</code></td><td>Observaciones y comentarios</td></tr>
+<tr><td>Firma</td><td><code>AgreementSignatureController</code>, <code>IdentityController</code></td><td>Firmar; registrar firma, rostro y huella</td></tr>
+<tr><td>Información</td><td><code>DashboardController</code>, <code>AlertController</code>, <code>AuditController</code>, <code>AgreementExportController</code></td><td>Estadísticas, avisos, auditoría y exportación a PDF o CSV</td></tr>
+<tr><td>Administración</td><td><code>UserController</code>, <code>UnidadController</code>, <code>ProfileController</code></td><td>Usuarios, unidades, preferencias y foto</td></tr>
+<tr><td>Otros</td><td><code>QrController</code>, <code>SyncController</code></td><td>QR de la ficha y cambios hechos sin conexión</td></tr>
+</table></div>
+<p><code>Controller.php</code> es la clase base: tiene la función común para devolver listas paginadas.</p>
+
+<h3>Modelos (los datos)</h3>
+<div class="tabla"><table>
+<tr><th>Modelo</th><th>Representa</th></tr>
+<tr><td><code>Agreement</code></td><td>Un convenio, el centro de todo</td></tr>
+<tr><td><code>User</code>, <code>Unidad</code></td><td>Usuarios y facultades o secretarías</td></tr>
+<tr><td><code>Party</code>, <code>Person</code></td><td>Instituciones firmantes y personas vinculadas</td></tr>
+<tr><td><code>Document</code></td><td>Un PDF subido, con su versión</td></tr>
+<tr><td><code>AgreementLink</code></td><td>La unión entre dos convenios</td></tr>
+<tr><td><code>Observation</code>, <code>Comment</code></td><td>Observaciones de revisión y notas internas</td></tr>
+<tr><td><code>Signature</code>, <code>Identity</code></td><td>Firma de un convenio e identidad de una persona</td></tr>
+<tr><td><code>Notification</code>, <code>AuditLog</code></td><td>Avisos y registro de quién hizo qué</td></tr>
+</table></div>
+
+<h3>Carpeta Support (reglas compartidas)</h3>
+<div class="tabla"><table>
+<tr><th>Archivo</th><th>Para qué</th></tr>
+<tr><td><code>CircuitoEstados</code></td><td>Qué cambios de estado se permiten y quién puede hacerlos</td></tr>
+<tr><td><code>CambiarEstado</code></td><td>Aplica el cambio con sus condiciones</td></tr>
+<tr><td><code>ReglasVinculos</code></td><td>Qué tipos de convenio se pueden unir entre sí</td></tr>
+<tr><td><code>Avisos</code></td><td>Crea las notificaciones y elige quién las recibe</td></tr>
+<tr><td><code>FiltroOfensivo</code></td><td>Detecta palabras ofensivas en comentarios</td></tr>
+<tr><td><code>MarcaPdf</code></td><td>Marca cada PDF subido con usuario, convenio y fecha</td></tr>
+<tr><td><code>ExportacionPdf</code></td><td>Número de página del PDF exportado</td></tr>
+</table></div>
+
+<h2 id="web">5. Web</h2>
+<p>En Next.js, <strong>cada carpeta dentro de <code>app/</code> es una dirección</strong>, y su archivo <code>page.tsx</code> es lo que se ve.</p>
+<pre><code>web/
+├── app/
+│   ├── layout.tsx              marco de toda la web
+│   ├── globals.css             estilos
+│   ├── login/page.tsx          /login
+│   └── (panel)/                pantallas que exigen sesión
+│       ├── layout.tsx          menú lateral y campana
+│       ├── template.tsx        animación al cambiar de sección
+│       ├── page.tsx            /              inicio con estadísticas
+│       ├── convenios/
+│       │   ├── page.tsx            /convenios          lista y filtros
+│       │   ├── nuevo/              /convenios/nuevo    alta
+│       │   ├── FormularioConvenio  formulario de alta y edición
+│       │   └── [id]/
+│       │       ├── page.tsx        /convenios/5        ficha
+│       │       ├── editar/         /convenios/5/editar
+│       │       └── …               las secciones de la ficha
+│       ├── vencimientos/       vencidos y por vencer
+│       ├── revision/           panel de revisión
+│       ├── conflictos/         resolver cambios hechos sin conexión
+│       ├── usuarios/           administrar usuarios
+│       ├── auditoria/          registro de acciones
+│       └── qr/[token]/         lo que abre un QR
+├── src/
+│   ├── components/             piezas que se reutilizan
+│   ├── lib/                    funciones de apoyo
+│   └── styles/tokens.css       colores y tipografías
+└── public/logos/               logos de las unidades</code></pre>
+<p><code>(panel)</code> entre paréntesis agrupa pantallas y no aparece en la dirección. <code>[id]</code> es un valor que cambia.</p>
+
+<h3>Secciones de la ficha (<code>convenios/[id]/</code>)</h3>
+<div class="tabla"><table>
+<tr><th>Archivo</th><th>Qué hace</th></tr>
+<tr><td><code>AgregarParte</code>, <code>AgregarPersona</code>, <code>AgregarVinculo</code></td><td>Formularios para sumar datos</td></tr>
+<tr><td><code>Documentos</code>, <code>SubirDocumento</code></td><td>Lista y carga de PDF</td></tr>
+<tr><td><code>Tramite</code></td><td>Enviar a revisión y registrar la firma</td></tr>
+<tr><td><code>Dictamen</code></td><td>Aprobar o devolver</td></tr>
+<tr><td><code>Observaciones</code></td><td>Anotar, responder y resolver</td></tr>
+<tr><td><code>LineaDeVida</code></td><td>Línea de tiempo de los convenios relacionados</td></tr>
+<tr><td><code>QrFicha</code></td><td>Generar y descargar el QR</td></tr>
+</table></div>
+
+<h3>Componentes (<code>src/components/</code>)</h3>
+<div class="tabla"><table>
+<tr><th>Archivo</th><th>Qué es</th></tr>
+<tr><td><code>Campana</code></td><td>Avisos del encabezado</td></tr>
+<tr><td><code>Sincronizador</code></td><td>Envía lo pendiente cuando vuelve la red</td></tr>
+<tr><td><code>Ventana</code></td><td>Ventana emergente</td></tr>
+<tr><td><code>ListaConvenios</code>, <code>ListaPersonas</code></td><td>Listas que se abren desde las tarjetas del inicio</td></tr>
+<tr><td><code>Iconos</code>, <code>LogoUnidad</code></td><td>Íconos y logos</td></tr>
+</table></div>
+
+<h3>Funciones de apoyo (<code>src/lib/</code>)</h3>
+<div class="tabla"><table>
+<tr><th>Archivo</th><th>Qué hace</th></tr>
+<tr><td><code>api.ts</code></td><td>Conexión con el backend; agrega el token a cada pedido</td></tr>
+<tr><td><code>auth.tsx</code></td><td>Sesión: login, código y cierre</td></tr>
+<tr><td><code>local.ts</code></td><td>Copia en el navegador (IndexedDB) y cola de cambios sin conexión</td></tr>
+<tr><td><code>roles.ts</code></td><td>Roles y opciones del menú para cada uno</td></tr>
+<tr><td><code>estados.ts</code>, <code>tipos.ts</code></td><td>Textos que se muestran para cada valor de la API</td></tr>
+<tr><td><code>errores.ts</code>, <code>fechas.ts</code>, <code>descargas.ts</code></td><td>Mensajes de error, fechas y descarga de archivos</td></tr>
+</table></div>
+
+<h2 id="movil">6. App móvil</h2>
+<pre><code>mobile/src/
+├── app/          las rutas (Expo Router: cada archivo es una pantalla)
+├── screens/      el contenido de cada pantalla
+├── components/
+│   ├── atoms/        piezas mínimas: botón, etiqueta, tarjeta
+│   ├── molecules/    combinan átomos: buscador, vista de error
+│   └── organisms/    bloques completos: comentarios, firma
+├── api/          pedidos al backend y datos guardados en el celular
+├── context/      datos compartidos por toda la app
+├── hooks/        funciones reutilizables de React
+├── constants/    textos y valores fijos
+└── navigation/   la lista de las 4 pestañas</code></pre>
+
+<h3>Rutas y pantallas</h3>
+<p>Casi todos los archivos de <code>app/</code> tienen una sola línea, por ejemplo <code>export { default } from '@/screens/Login';</code>. Significa: "en esta ruta mostrá la pantalla Login".</p>
+<div class="tabla"><table>
+<tr><th>Ruta (<code>app/</code>)</th><th>Pantalla (<code>screens/</code>)</th><th>Qué es</th></tr>
+<tr><td><code>login</code></td><td><code>Login</code></td><td>Correo y contraseña</td></tr>
+<tr><td><code>codigo</code></td><td><code>Codigo</code></td><td>Código de verificación</td></tr>
+<tr><td><code>(tabs)/index</code></td><td><code>Inicio</code></td><td>Resumen y sede</td></tr>
+<tr><td><code>(tabs)/buscar</code></td><td><code>Buscar</code></td><td>Búsqueda con filtros</td></tr>
+<tr><td><code>(tabs)/por-firmar</code></td><td><code>PorFirmar</code></td><td>Pendientes de firma, también sin red</td></tr>
+<tr><td><code>(tabs)/perfil</code></td><td><code>Perfil</code></td><td>Foto, letra, modo oscuro y accesos</td></tr>
+<tr><td><code>convenio/[id]</code></td><td><code>Convenio</code></td><td>Ficha</td></tr>
+<tr><td><code>documento/[id]</code></td><td><code>VisorPdf</code></td><td>Leer el PDF, firmar y compartir (usa <code>visorPdfHtml.ts</code>)</td></tr>
+<tr><td><code>alertas</code></td><td><code>Alertas</code></td><td>Avisos</td></tr>
+<tr><td><code>qr</code></td><td><code>LectorQr</code></td><td>Cámara para leer el QR</td></tr>
+<tr><td><code>identidad</code></td><td><code>Identidad</code></td><td>Registrar firma, rostro y huella</td></tr>
+<tr><td><code>ayuda</code></td><td><code>Ayuda</code></td><td>Manual de uso</td></tr>
+<tr><td><code>valor</code></td><td><code>ValorSistema</code></td><td>Cálculo de ahorro con números inventados para la demo</td></tr>
+<tr><td><code>estados</code></td><td><code>PruebaEstados</code></td><td>Pantalla temporal de prueba</td></tr>
+</table></div>
+<p><code>app/_layout.tsx</code> es el marco general: carga las letras, revisa si hay sesión y muestra la pantalla de inicio animada. <code>app/(tabs)/_layout.tsx</code> arma las pestañas y programa los recordatorios.</p>
+
+<h3>Carpeta <code>api/</code></h3>
+<div class="tabla"><table>
+<tr><th>Archivo</th><th>Qué hace</th></tr>
+<tr><td><code>cliente.ts</code>, <code>config.ts</code></td><td>Conexión con el backend y su dirección</td></tr>
+<tr><td><code>auth.ts</code>, <code>sesion.ts</code></td><td>Login y guardado seguro del token</td></tr>
+<tr><td><code>bloqueo.ts</code></td><td>PIN para desbloquear la app</td></tr>
+<tr><td><code>porFirmarLocal.ts</code></td><td>Copia en el celular (SQLite) de lo que falta firmar</td></tr>
+<tr><td><code>recordatorios.ts</code></td><td>Notificaciones locales</td></tr>
+<tr><td><code>sede.ts</code></td><td>Reconoce la sede más cercana</td></tr>
+<tr><td><code>compartir.ts</code></td><td>Descargar y compartir un PDF</td></tr>
+<tr><td><code>huella.ts</code></td><td>Huella como segundo paso del login (ver aviso abajo)</td></tr>
+</table></div>
+
+<h3>Componentes y el resto</h3>
+<div class="tabla"><table>
+<tr><th>Carpeta</th><th>Contenido principal</th></tr>
+<tr><td><code>components/atoms</code></td><td><code>Button</code>, <code>Badge</code> (estado), <code>Tarjeta</code>, <code>Fondo</code>, <code>LoadingView</code></td></tr>
+<tr><td><code>components/molecules</code></td><td><code>SearchBar</code>, <code>Opciones</code>, <code>Plegable</code>, <code>EmptyView</code>, <code>ErrorView</code>, <code>AvisoSinConexion</code>, <code>TituloConAyuda</code></td></tr>
+<tr><td><code>components/organisms</code></td><td><code>HeaderBuscador</code>, <code>ConvenioArbol</code>, <code>LineaDeVida</code>, <code>Comentarios</code>, <code>FirmaManuscrita</code>, <code>MiSede</code>, <code>BloqueoPerfil</code>, <code>PantallaBloqueo</code></td></tr>
+<tr><td><code>components</code> (sueltos)</td><td><code>splash-unlpam</code> (animación de inicio), <code>app-tabs</code> (barra de pestañas), <code>themed-text</code> y <code>themed-view</code> (texto y fondo según el modo)</td></tr>
+<tr><td><code>context</code></td><td><code>preferencias</code> (modo, letra, foto) y <code>bloqueo</code></td></tr>
+<tr><td><code>hooks</code></td><td>Tema, modo claro u oscuro y detección de falta de conexión</td></tr>
+<tr><td><code>constants</code></td><td><code>theme</code> (colores), <code>ayuda</code> (textos), <code>sedes</code>, <code>tipos</code></td></tr>
+</table></div>
+<p>Un archivo terminado en <code>.web.ts</code> o <code>.web.tsx</code> es la versión que se usa solo cuando la app corre en el navegador.</p>
+
+<div class="caja">
+  <strong>Cosas para revisar</strong>
+  <ul>
+    <li><code>api/huella.ts</code> no se importa desde ningún archivo, y menciona <code>POST /me/biometric</code>, que no figura en <code>routes/api.php</code>. La base ya tiene la columna <code>mfa_huella_hash</code>. Parece una función a medio terminar.</li>
+    <li>Estos componentes no se usan desde las pantallas, según una búsqueda de importaciones: <code>ConvenioCard</code>, <code>animated-icon</code>, <code>hint-row</code>, <code>web-badge</code> y <code>ui/collapsible</code>. Varios parecen restos de la plantilla de Expo.</li>
+  </ul>
+</div>
+
+<h2 id="reglas">7. Reglas del negocio</h2>
+<h3>Estados de un convenio</h3>
+<pre><code>borrador ──► revisión ──► aprobado ──► firmado ──► rescindido
+    ▲            │                        │             │
+    └────────────┘                        └──► archivado ◄┘
+     (devuelto, con motivo)</code></pre>
+<div class="tabla"><table>
+<tr><th>Paso</th><th>Quién puede</th></tr>
+<tr><td>borrador → revisión</td><td>Gestión</td></tr>
+<tr><td>revisión → borrador (con motivo) o aprobado</td><td>Revisión</td></tr>
+<tr><td>aprobado → firmado</td><td>Administración</td></tr>
+<tr><td>firmado → rescindido (con motivo) o archivado</td><td>Administración</td></tr>
+<tr><td>rescindido → archivado</td><td>Administración</td></tr>
+</table></div>
+
+<h3>Roles</h3>
+<ul>
+  <li><strong>Administración:</strong> usuarios, firma, rescisión y auditoría; también crea y edita.</li>
+  <li><strong>Gestión:</strong> crea y edita los convenios de su unidad y los envía a revisión.</li>
+  <li><strong>Revisión:</strong> observa, aprueba o devuelve los de su unidad.</li>
+  <li><strong>Consulta:</strong> solo mira, sin datos personales.</li>
+</ul>
+<p>Un usuario con unidad asignada solo ve la suya. Sin unidad, ve todas. El detalle está en <code>docs/permisos.md</code>.</p>
+
+<h2 id="donde">8. ¿Dónde toco si quiero…?</h2>
+<div class="tabla"><table>
+<tr><th>Quiero…</th><th>Archivo</th></tr>
+<tr><td>Agregar una dirección a la API</td><td><code>backend/routes/api.php</code> y un controlador</td></tr>
+<tr><td>Agregar un campo al convenio</td><td>Una migración nueva, el modelo <code>Agreement</code>, <code>AgreementRequest</code> y las pantallas</td></tr>
+<tr><td>Cambiar quién puede cambiar un estado</td><td><code>backend/app/Support/CircuitoEstados.php</code> (revisar también el <code>role:</code> de la ruta y las pantallas)</td></tr>
+<tr><td>Cambiar el menú de la web</td><td><code>web/src/lib/roles.ts</code></td></tr>
+<tr><td>Cambiar colores</td><td><code>web/src/styles/tokens.css</code> y <code>mobile/src/constants/theme.ts</code></td></tr>
+<tr><td>Agregar una pantalla web</td><td>Una carpeta nueva en <code>web/app/(panel)/</code> con <code>page.tsx</code></td></tr>
+<tr><td>Agregar una pantalla móvil</td><td>El componente en <code>screens/</code> y el archivo de una línea en <code>app/</code></td></tr>
+<tr><td>Cambiar textos de ayuda de la app</td><td><code>mobile/src/constants/ayuda.ts</code></td></tr>
+<tr><td>Cambiar cada cuánto llega el recordatorio</td><td><code>mobile/src/api/recordatorios.ts</code></td></tr>
+</table></div>
+
+<h2 id="arrancar">9. Cómo se arranca</h2>
+<pre><code>./iniciar-web.sh      # backend y web:  http://localhost:3000
+./iniciar-movil.sh    # app: escanear el QR con Expo Go (misma red wifi)</code></pre>
+<p>Usuarios de prueba (contraseña <code>password</code>): <code>admin@demo.test</code>, <code>gestion@demo.test</code>, <code>revision@demo.test</code> y <code>consulta@demo.test</code>.</p>
+
+<h2 id="glosario">10. Glosario</h2>
+<div class="tabla"><table>
+<tr><th>Palabra</th><th>Significado</th></tr>
+<tr><td>API</td><td>Las direcciones del backend a las que la web y la app hacen pedidos</td></tr>
+<tr><td>JSON</td><td>Formato de texto en el que viajan los datos</td></tr>
+<tr><td>Token</td><td>Clave temporal que prueba que iniciaste sesión</td></tr>
+<tr><td>Ruta</td><td>Una dirección y lo que responde o muestra</td></tr>
+<tr><td>Controlador</td><td>Código que atiende un pedido</td></tr>
+<tr><td>Modelo</td><td>Clase que representa una tabla</td></tr>
+<tr><td>Migración</td><td>Archivo que crea o cambia tablas</td></tr>
+<tr><td>Middleware</td><td>Control que se ejecuta antes del controlador</td></tr>
+<tr><td>Componente</td><td>Pieza reutilizable de una pantalla</td></tr>
+<tr><td>Hook</td><td>Función de React cuyo nombre empieza con <code>use</code></td></tr>
+<tr><td>Context</td><td>Datos disponibles en toda la app sin pasarlos de pantalla en pantalla</td></tr>
+</table></div>
+
+</main>
+</body>
+</html>
